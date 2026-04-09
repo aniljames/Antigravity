@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghost Protocol | External Payload</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap');
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        .glass-panel {
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.9), inset 0 0 20px rgba(255, 0, 50, 0.02);
+        }
+
+        /* Drag and Drop Override UI */
+        #drop-zone {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+        }
+        #drop-zone.drag-active {
+            background: rgba(255, 0, 50, 0.2);
+            border: 2px dashed #ff0033;
+            z-index: 9999 !important;
+        }
+
+        .floating-label {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 0, 50, 0.5);
+            color: #ff0033;
+            padding: 8px 16px;
+            border-radius: 2px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            text-transform: uppercase;
+            pointer-events: auto;
+            cursor: crosshair;
+            transition: all 0.3s;
+            text-shadow: 0 0 8px rgba(255, 0, 50, 0.5);
+        }
+        .floating-label:hover {
+            background: rgba(255, 0, 50, 0.1);
+            border: 1px solid rgba(255, 0, 50, 1);
+            transform: scale(1.1);
+        }
+
+        .glitch-hover:hover {
+            animation: glitch 150ms infinite;
+            color: white;
+            text-shadow: 2px 0 #ff0033, -2px 0 #333333;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 1px) }
+            40% { transform: translate(2px, -1px) }
+            60% { transform: translate(-1px, 2px) }
+            80% { transform: translate(1px, -2px) }
+            100% { transform: translate(0) }
+        }
+    </style>
+    
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body class="text-white w-full h-full relative">
+    
+    <!-- Drag and Drop Overlay for Offline Local File Loading -->
+    <div id="drop-zone" class="fixed inset-0 z-50 pointer-events-none flex flex-col items-center justify-center opacity-0">
+        <div class="glass-panel p-12 rounded-xl text-center border-2 border-dashed border-[#ff0033] bg-black/80">
+            <h2 class="text-3xl font-bold text-[#ff0033] tracking-[0.2em] mb-4">DRAG .GLB HERE</h2>
+            <p class="text-gray-400 font-light max-w-md">Override active. Structural integrity will be bypassed using local Blob URLs to circumvent offline CORS restrictions. Drop your downloaded Sketchfab .glb model.</p>
+        </div>
+    </div>
+
+    <div id="canvas-container" class="fixed inset-0 z-0 pointer-events-auto"></div>
+
+    <main id="scroll-container" class="relative z-10 w-full flex flex-col pointer-events-none mix-blend-screen">
+        
+        <section class="h-screen w-full flex flex-col justify-between p-6 sm:p-10 mb-[50vh]">
+            <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center w-full max-w-7xl mx-auto glass-panel px-8 py-5 rounded-md gap-4 pointer-events-auto border-l-4 border-l-[#ff0033]">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-[0.3em] text-[#ffffff] uppercase glitch-hover cursor-crosshair">Custom Payload</h1>
+                    <p class="text-gray-500 text-[10px] tracking-[0.4em] mt-2">AWAITING EXTERNAL .GLB INJECTION</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="text-right flex items-center gap-3">
+                        <div class="w-3 h-3 bg-[#ff0033] rounded-full animate-ping"></div>
+                        <div class="text-[0.65rem] tracking-widest text-[#ff0033] border border-[#ff0033]/50 px-4 py-2 rounded-sm bg-[#ff0033]/10 pointer-events-auto cursor-pointer">
+                            FILE UPLOAD: ACTIVE
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <footer class="w-full max-w-7xl mx-auto glass-panel p-8 rounded-md border-t border-white/10 pointer-events-auto mt-auto">
+                <h2 class="text-sm font-bold tracking-[0.2em] text-[#ff0033]">SKETCHFAB INTEGRATION REQUIREMENT</h2>
+                <p class="text-gray-500 font-light text-xs max-w-3xl leading-loose mt-3 tracking-wide">
+                    Sketchfab models require authentication to download. To insert the <b>Drone (80d939)</b>: <br>
+                    <span class="text-white font-bold ml-2">1.</span> Download the drone from your Sketchfab link in <span class="text-white border-b border-dashed">.glb (glTF Binary)</span> format.<br>
+                    <span class="text-white font-bold ml-2">2.</span> Drag and drop that <span class="text-[#ff0033]">.glb</span> file directly onto this webpage!<br>
+                    <span class="text-white font-bold ml-2">3.</span> The physics engine will automatically delete the Boombox core, inject your custom drone, and dynamically scale it to fit the cinematic camera.
+                </p>
+            </footer>
+        </section>
+
+        <!-- Specifications hidden until scroll -->
+        <section class="min-h-screen w-full flex items-center justify-start p-10 lg:pl-32 mb-[30vh]">
+            <div class="glass-panel p-12 rounded-md max-w-lg pointer-events-auto flex flex-col gap-8">
+                <div>
+                    <p class="text-[#ff0033] text-[10px] tracking-[0.4em] font-bold mb-4">01 // DYNAMIC SCALING</p>
+                    <h2 class="text-4xl font-bold text-white mb-6 tracking-tighter leading-tight">Responsive <br><span class="text-gray-400">Bounding Box</span></h2>
+                    <p class="text-gray-400 leading-relaxed font-light text-sm tracking-wide">
+                        User-uploaded geometry is completely unpredictable in size. My script uses THREE.Box3 to calculate the absolute bounds of any payload injected, normalizing its scale to perfectly fit within the Crimson Razor blades.
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        const container = document.getElementById('canvas-container');
+
+        let scrollY = window.scrollY;
+        let lerpedScrollY = scrollY;
+        window.addEventListener('scroll', () => { scrollY = window.scrollY; });
+
+        // ---- SCENE ----
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x000000); 
+        scene.fog = new THREE.FogExp2(0x000000, 0.08);
+
+        const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0, 8); 
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping; 
+        renderer.toneMappingExposure = 1.0; 
+        container.appendChild(renderer.domElement);
+
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none'; 
+        container.appendChild(labelRenderer.domElement);
+
+        // ---- LIGHTING ----
+        const ambientLight = new THREE.AmbientLight(0x111111, 0.5); 
+        scene.add(ambientLight);
+
+        const topLight = new THREE.SpotLight(0xffffff, 50);
+        topLight.position.set(0, 8, 4);
+        topLight.angle = Math.PI / 6;
+        topLight.penumbra = 0.2; 
+        topLight.castShadow = true;
+        scene.add(topLight);
+
+        const rimLightRed = new THREE.PointLight(0xff0033, 200, 15);
+        rimLightRed.position.set(-4, 0, -5);
+        scene.add(rimLightRed);
+
+        const rimLightCold = new THREE.PointLight(0xaaaaaa, 100, 15);
+        rimLightCold.position.set(4, -2, -3);
+        scene.add(rimLightCold);
+
+        // ---- DRONE GROUP SETUP ----
+        const droneGroup = new THREE.Group();
+        droneGroup.position.set(0, -0.5, 0); 
+        scene.add(droneGroup);
+
+        const interactableParts = [];
+        const originalPositions = new Map();
+        const loader = new GLTFLoader();
+
+        // Keep track of the active model so we can delete the boombox when file uploaded
+        let currentCoreModel = null;
+
+        // Target actual drone glb
+        loader.load('animated-drone/source/Flying drone_.glb', (gltf) => {
+            currentCoreModel = gltf.scene;
+            
+            // Smart Scaling based on bounding box
+            const box = new THREE.Box3().setFromObject(currentCoreModel);
+            const size = new THREE.Vector3();
+            box.getSize(size);
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const desiredSize = 2.5; 
+            
+            if (maxDim > 0) {
+                const scaleMod = desiredSize / maxDim;
+                currentCoreModel.scale.set(scaleMod, scaleMod, scaleMod);
+            }
+
+            // Optional: apply materials enhancement if needed for look
+            currentCoreModel.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                    // Improve look if default material looks flat
+                    if (child.material) {
+                        // child.material.metalness = 0.8;
+                        // child.material.roughness = 0.4;
+                    }
+                }
+            });
+            
+            // Add custom animation if drone GLB contains animations
+            if(gltf.animations && gltf.animations.length > 0) {
+                const mixer = new THREE.AnimationMixer(currentCoreModel);
+                gltf.animations.forEach((clip) => {
+                    mixer.clipAction(clip).play();
+                });
+                // Attach mixer to drone group for updates in animation loop
+                droneGroup.userData.mixer = mixer;
+            }
+
+            droneGroup.add(currentCoreModel);
+        });
+
+        // Crimson Razor Blades (Always bound to droneGroup)
+        const armorMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2, metalness: 0.9 });
+        const redGlowMat = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0033, emissiveIntensity: 1.5 });
+
+        // Threat Lens
+        const lensGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.8, 32);
+        lensGeo.rotateZ(Math.PI / 2);
+        const lens = new THREE.Mesh(lensGeo, redGlowMat.clone());
+        lens.position.set(0, 1.2, 0); 
+        lens.userData.isHoverable = true;
+        lens.userData.hoverOffset = new THREE.Vector3(0, 0.8, 0);
+        droneGroup.add(lens);
+        interactableParts.push(lens);
+        originalPositions.set(lens, lens.position.clone());
+
+        function createRotor(x, y, z) {
+            const rotorGroup = new THREE.Group();
+            rotorGroup.position.set(x, y, z);
+            
+            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.2, 8), armorMat); 
+            rotorGroup.add(hub);
+
+            const propGeo = new THREE.BoxGeometry(1.6, 0.05, 0.1);
+            const prop = new THREE.Mesh(propGeo, redGlowMat.clone());
+            prop.position.y = 0.1;
+            rotorGroup.add(prop);
+
+            const prop2 = new THREE.Mesh(propGeo, redGlowMat.clone());
+            prop2.position.y = 0.1;
+            prop2.rotation.y = Math.PI / 2;
+            rotorGroup.add(prop2);
+
+            const hitbox = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.8, 8), new THREE.MeshBasicMaterial({visible: false}));
+            hitbox.userData.isHoverable = true;
+            hitbox.userData.targetGroup = rotorGroup;
+            hitbox.userData.hoverOffset = new THREE.Vector3(x > 0 ? 0.8 : -0.8, -0.4, z > 0 ? 0.8 : -0.8);
+            rotorGroup.add(hitbox);
+            
+            originalPositions.set(rotorGroup, rotorGroup.position.clone());
+            interactableParts.push(hitbox);
+            
+            droneGroup.add(rotorGroup);
+            return [prop, prop2]; 
+        }
+
+        const props = [];
+        props.push(createRotor(1.8, 0.2, 1.2));
+        props.push(createRotor(-1.8, 0.2, 1.2));
+        props.push(createRotor(1.8,  0.2, -1.2));
+        props.push(createRotor(-1.8, 0.2, -1.2));
+
+        // ---- DRAG AND DROP .GLB UPLOAD LOGIC ----
+        const dropZone = document.getElementById('drop-zone');
+
+        window.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('opacity-100');
+            dropZone.classList.add('drag-active');
+            dropZone.style.pointerEvents = 'auto'; // allow dropping onto it
+        });
+
+        window.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('opacity-100', 'drag-active');
+            dropZone.style.pointerEvents = 'none';
+        });
+
+        window.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('opacity-100', 'drag-active');
+            dropZone.style.pointerEvents = 'none';
+
+            const file = e.dataTransfer.files[0];
+            if (!file) return;
+
+            // Basic check
+            if (file.name.toLowerCase().endsWith('.glb') || file.name.toLowerCase().endsWith('.gltf')) {
+                console.log("Loading Local Payload:", file.name);
+
+                // Create a temporary local URL for the blob
+                const objectUrl = URL.createObjectURL(file);
+
+                loader.load(objectUrl, (gltf) => {
+                    // 1. Remove old core
+                    if (currentCoreModel) {
+                        droneGroup.remove(currentCoreModel);
+                        currentCoreModel = null;
+                    }
+
+                    // 2. Fetch new payload
+                    const uploadedModel = gltf.scene;
+
+                    // 3. Smart Scaling using Bounding Box (Crucial because sketchfab scale varies wildly)
+                    const box = new THREE.Box3().setFromObject(uploadedModel);
+                    const size = new THREE.Vector3();
+                    box.getSize(size);
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    const desiredSize = 2.5; // We want the new drone to fit within 2.5 units width/height
+                    
+                    if (maxDim > 0) {
+                        const scaleMod = desiredSize / maxDim;
+                        uploadedModel.scale.set(scaleMod, scaleMod, scaleMod);
+                    }
+
+                    // Center it dynamically
+                    const box2 = new THREE.Box3().setFromObject(uploadedModel);
+                    const center = new THREE.Vector3();
+                    box2.getCenter(center);
+                    uploadedModel.position.x += (uploadedModel.position.x - center.x);
+                    uploadedModel.position.y += (uploadedModel.position.y - center.y);
+                    uploadedModel.position.z += (uploadedModel.position.z - center.z);
+
+                    uploadedModel.traverse((child) => {
+                        if (child.isMesh) {
+                            child.castShadow = true;
+                            child.receiveShadow = true;
+                        }
+                    });
+
+                    currentCoreModel = uploadedModel;
+                    droneGroup.add(currentCoreModel);
+
+                    // Free memory
+                    URL.revokeObjectURL(objectUrl);
+                    console.log("Payload Injected.");
+                }, undefined, (error) => {
+                    console.error("Failed to parse GLTF:", error);
+                    alert("Error parsing GLB file. Ensure dependencies are packed.");
+                });
+            } else {
+                alert("Only raw .glb or .gltf files. Please extract zips first!");
+            }
+        });
+
+
+        // ---- UI TETHERS ----
+        const tethers = [];
+        const lineMat = new THREE.LineBasicMaterial({ color: 0xff0033, transparent: true, opacity: 0.6 });
+
+        function createTether(labelStr, offsetVector) {
+            const div = document.createElement('div');
+            div.className = 'floating-label';
+            div.textContent = labelStr;
+            const label = new CSS2DObject(div);
+            scene.add(label);
+            const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), lineMat);
+            scene.add(line);
+            tethers.push({ label, line, offsetVector });
+        }
+
+        createTether("SYS. CORE [CRITICAL]", new THREE.Vector3(3.5, 2, 0));
+        createTether("H-DRIVE DE-SYNC", new THREE.Vector3(-4, -1, 1.5));
+
+        // ---- DEBRIS ----
+        const debrisCount = 150; 
+        const debrisMat = new THREE.MeshStandardMaterial({ color: 0xff0033, emissive: 0xff0033, emissiveIntensity: 2.0 });
+        const debrisInstanced = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.05, 0.3), debrisMat, debrisCount);
+
+        const dummy = new THREE.Object3D();
+        const debrisData = [];
+
+        for(let i=0; i<debrisCount; i++) {
+            const p = new THREE.Vector3((Math.random()-0.5)*15, (Math.random()-0.5)*15, (Math.random()-0.5)*8 - 1);
+            debrisData.push({
+                vel: new THREE.Vector3(0, (Math.random()-0.2)*0.05, 0), 
+                orig: p.clone(), curr: p.clone(),
+                rotSpeed: new THREE.Vector3(Math.random()*0.1, 0, 0)
+            });
+            dummy.position.copy(p);
+            debrisInstanced.setMatrixAt(i, dummy.matrix);
+        }
+        scene.add(debrisInstanced);
+
+        const mouse = new THREE.Vector2(-999, -999);
+        const raycaster = new THREE.Raycaster();
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ---- ANIMATION LOOP ----
+        const clock = new THREE.Clock();
+        let lastTime = 0;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = clock.getDelta();
+            const time = clock.getElapsedTime();
+            
+            if (droneGroup.userData.mixer) {
+                droneGroup.userData.mixer.update(delta);
+            }
+
+            lerpedScrollY += (scrollY - lerpedScrollY) * 0.08;
+            let maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+            if (maxScroll <= 0) maxScroll = 1;
+            const scrollProgress = Math.min(1, Math.max(0, lerpedScrollY / maxScroll));
+
+            let targetRotX = mouse.y * 0.2;
+            let targetRotY = mouse.x * 0.2;
+            let targetPosX = 0;
+            let targetPosY = Math.sin(time * 0.5) * 0.15 - 0.2; 
+
+            if (scrollProgress < 0.5) {
+                const localProg = scrollProgress / 0.5;
+                targetPosX = THREE.MathUtils.lerp(0, 2.0, localProg); 
+                targetRotY += THREE.MathUtils.lerp(0, Math.PI / 6, localProg); 
+            } else {
+                const localProg = (scrollProgress - 0.5) / 0.5;
+                targetPosX = THREE.MathUtils.lerp(2.0, 0, localProg); 
+                targetRotY += THREE.MathUtils.lerp(Math.PI / 6, -Math.PI / 6, localProg); 
+                camera.position.z = THREE.MathUtils.lerp(8, 5, localProg); 
+            }
+
+            droneGroup.position.x += (targetPosX - droneGroup.position.x) * 0.05;
+            droneGroup.position.y += (targetPosY - droneGroup.position.y) * 0.05;
+            droneGroup.rotation.x += (targetRotX - droneGroup.rotation.x) * 0.05;
+            droneGroup.rotation.y += (targetRotY - droneGroup.rotation.y) * 0.05;
+            droneGroup.rotation.z = Math.sin(time * 0.4) * 0.02;
+
+            const propSpeed = 0.8 + (scrollProgress * 2.0);
+            props.forEach(bladePair => {
+                bladePair[0].rotation.y += propSpeed;
+                bladePair[1].rotation.y += propSpeed;
+            });
+
+            if (mouse.x !== -999) {
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObjects(interactableParts);
+                let hoveringSomething = false;
+                
+                interactableParts.forEach(hitbox => {
+                    const targetObj = hitbox.userData.targetGroup || hitbox;
+                    const origPos = originalPositions.get(targetObj);
+                    
+                    if (intersects.length > 0 && intersects[0].object === hitbox) {
+                        hoveringSomething = true;
+                        const hoverPos = origPos.clone().add(hitbox.userData.hoverOffset);
+                        targetObj.position.lerp(hoverPos, 0.1);
+                        if (targetObj === lens) lens.material.emissiveIntensity = 5.0;
+                    } else {
+                        targetObj.position.lerp(origPos, 0.1);
+                        if (targetObj === lens) lens.material.emissiveIntensity = 1.5;
+                    }
+                });
+
+                document.body.style.cursor = hoveringSomething ? 'crosshair' : 'default';
+
+                const rayDir = new THREE.Vector3(mouse.x, mouse.y, 0.5).unproject(camera).sub(camera.position).normalize();
+                const distanceToPlane = -camera.position.z / rayDir.z;
+                const mouseWorldPos = camera.position.clone().add(rayDir.multiplyScalar(distanceToPlane));
+                const scrollYOffset = lerpedScrollY * 0.015;
+
+                for(let i=0; i<debrisCount; i++) {
+                    const d = debrisData[i];
+                    d.curr.add(d.vel); 
+                    
+                    const targetOrig = d.orig.clone();
+                    targetOrig.y += scrollYOffset; 
+
+                    if(Math.abs(d.curr.y - targetOrig.y) > 4) {
+                        d.curr.y = targetOrig.y + 4; 
+                    }
+
+                    const dist = d.curr.distanceTo(mouseWorldPos);
+                    const repelRadius = 3.0;
+                    if (dist < repelRadius) {
+                        const force = (repelRadius - dist) * 0.2; 
+                        d.curr.add(d.curr.clone().sub(mouseWorldPos).normalize().multiplyScalar(force));
+                    }
+
+                    dummy.position.copy(d.curr);
+                    dummy.rotation.x += d.rotSpeed.x;
+                    dummy.updateMatrix();
+                    debrisInstanced.setMatrixAt(i, dummy.matrix);
+                }
+                debrisInstanced.instanceMatrix.needsUpdate = true;
+            }
+
+            const targetOpacity = THREE.MathUtils.lerp(0.8, 0.0, Math.min(1, scrollProgress * 3));
+            lineMat.opacity = targetOpacity;
+
+            tethers.forEach(t => {
+                const droneWorldPos = new THREE.Vector3();
+                droneGroup.getWorldPosition(droneWorldPos);
+                t.label.position.copy(droneWorldPos).add(t.offsetVector);
+                t.label.position.y += Math.sin(time * 2 + t.offsetVector.x) * 0.1; 
+                
+                t.label.element.style.opacity = targetOpacity;
+                t.label.element.style.pointerEvents = targetOpacity > 0.1 ? 'auto' : 'none';
+
+                const pos = t.line.geometry.attributes.position.array;
+                pos[0] = droneWorldPos.x;
+                pos[1] = droneWorldPos.y;
+                pos[2] = droneWorldPos.z;
+                pos[3] = t.label.position.x;
+                pos[4] = t.label.position.y;
+                pos[5] = t.label.position.z;
+                t.line.geometry.attributes.position.needsUpdate = true;
+            });
+
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
